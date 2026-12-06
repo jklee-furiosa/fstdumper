@@ -114,6 +114,27 @@ An example for the **Cadence Xcelium** simulator can be run with:
 make simulation-xrun
 ```
 
+## Known limitations (VCS)
+
+Measured on a large SoC test with VCS, against FSDB dumping the same scope:
+
+| Dumped vars | FST CPU vs FSDB | FST size vs FSDB |
+|---|---|---|
+| ~0.4M | about the same | 0.41x |
+| 3.5M | +46% | 0.65x |
+| 23M | 5.4x | 1.15x |
+| 600M (full depth) | not feasible | - |
+
+- Run time grows with the number of dumped vars: every var gets its own
+  `cbValueChange` callback, so each value change costs a VPI callback and a
+  value read. FSDB does not go through VPI. Keep the dump to a few hundred
+  thousand vars (a depth limit or `$fstDumpvarsByFile`).
+- Registering the callbacks runs at about 22k vars/s and takes about 450 bytes
+  per var, so a dump of hundreds of millions of vars does not finish.
+- File size is not the bottleneck; FST stays within about 1.2x of FSDB.
+- Tools that load the whole FST also scale with it: a 23M-var FST opens in a
+  viewer, but whole-file batch analysis can need hundreds of GB of memory.
+
 # Compatibility Matrix
 
 
